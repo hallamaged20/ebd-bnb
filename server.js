@@ -1,5 +1,17 @@
+import dns from "node:dns";
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
+
+import "dotenv/config";
 import express from "express";
+import mongoose from "mongoose";
 const app = express();
+
+async function connectDB() {
+  console.log("connecting to MangoDB...");
+  const uri = process.env.MONGODB_URI;
+  await mongoose.connect(uri, {dbName: "ebd-bnb"});
+  console.log("Connected to MangoDB");
+}
 
 app.use((req, res, next) => {
   console.log(req.method, req.url);
@@ -98,7 +110,7 @@ app.post("/api/listings", handleCreate);
 app.put("/api/listings/:id", handleUpdate);
 app.delete("/api/listings/:id", handleDelete);
 
-
+await connectDB();
 app.listen(3000, () => {
   console.log("Server running on http://localhost:3000");
 });
