@@ -1,17 +1,13 @@
+import "dotenv/config";
 import dns from "node:dns";
+import { connectDB } from "./db.js";
+
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 import "dotenv/config";
 import express from "express";
-import mongoose from "mongoose";
 const app = express();
 
-async function connectDB() {
-  console.log("connecting to MangoDB...");
-  const uri = process.env.MONGODB_URI;
-  await mongoose.connect(uri, {dbName: "ebd-bnb"});
-  console.log("Connected to MangoDB");
-}
 
 app.use((req, res, next) => {
   console.log(req.method, req.url);
@@ -20,7 +16,7 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 
-const listings = [
+let listings = [
   { id: 1, title: "Nile View Apartment", pricePerNight: 85 },
   { id: 2, title: "Beach House", pricePerNight: 140 },
   { id: 3, title: "Desert Eco-Lodge", pricePerNight: 60 },
@@ -56,7 +52,11 @@ function updateListing(id, data) {
 
 function removeListing(id) {
   const listing = getListingById(id);
-  listings = listings.filter((item) => item.id !== id);
+
+  if (listing) {
+    listings = listings.filter((item) => item.id !== id);
+  }
+
   return listing;
 }
 
@@ -101,7 +101,7 @@ function handleDelete(req, res) {
 }
 
 app.get("/", (req, res) => {
-  res.send("Welcome to ebd bn'b");
+  res.send("Welcome to EBD!");
 });
 
 app.get("/api/listings", handleGetAll);
