@@ -1,10 +1,16 @@
 import "dotenv/config";
 import dns from "node:dns";
 import { connectDB } from "./db.js";
+import {
+  getAllListings,
+  getListingById,
+  addListing,
+  updateListing,
+  removeListing,
+} from "./models/Listing.js";
 
 dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
-import "dotenv/config";
 import express from "express";
 const app = express();
 
@@ -15,50 +21,6 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json());
-
-let listings = [
-  { id: 1, title: "Nile View Apartment", pricePerNight: 85 },
-  { id: 2, title: "Beach House", pricePerNight: 140 },
-  { id: 3, title: "Desert Eco-Lodge", pricePerNight: 60 },
-];
-let nextId = 4;
-
-function getAllListings() {
-  return listings;
-}
-
-function getListingById(id) {
-  return listings.find((listing) => listing.id === id);
-}
-
-function addListing(data) {
-  const listing = {
-    id: nextId++,
-    title: data.title,
-    pricePerNight: data.pricePerNight,
-  };
-  listings.push(listing);
-  return listing;
-}
-
-function updateListing(id, data) {
-  const listing = getListingById(id);
-  if (listing) {
-    listing.title = data.title;
-    listing.pricePerNight = data.pricePerNight;
-  }
-  return listing;
-}
-
-function removeListing(id) {
-  const listing = getListingById(id);
-
-  if (listing) {
-    listings = listings.filter((item) => item.id !== id);
-  }
-
-  return listing;
-}
 
 function handleGetAll(req, res) {
   res.json(getAllListings());
